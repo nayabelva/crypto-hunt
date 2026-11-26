@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CRYPTO HUNT: The Secret Code Challenge — an educational cryptography game. Decode the message. Crack the code. Prove your skills.">
+  <meta name="theme-color" content="#05070d">
+  <title>CRYPTO HUNT — The Secret Code Challenge</title>
+
+  <!-- Favicon (inline SVG, no external file needed) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070d'/%3E%3Crect x='9' y='14' width='14' height='11' rx='2' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3Cpath d='M12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3Ccircle cx='16' cy='19.5' r='1.6' fill='%2339ff88'/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="home.css">
+  <style>
+    .player-modal[hidden]{display:none!important}.player-modal{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px}
+    .player-modal-backdrop{position:absolute;inset:0;background:rgba(2,5,12,.86);backdrop-filter:blur(8px)}
+    .player-modal-card{position:relative;width:min(100%,480px);padding:38px;border:1px solid rgba(57,255,136,.35);border-radius:18px;background:linear-gradient(155deg,#101a2d,#05070d 75%);box-shadow:0 0 55px rgba(57,255,136,.12);color:#e7edf8}
+    .player-modal-kicker{font:700 .68rem var(--font-mono);letter-spacing:.16em;color:#39ff88}.player-modal-card h2{margin:16px 0 10px;font:900 clamp(1.5rem,5vw,2rem) var(--font-head)}.player-modal-card h2 span{color:#39ff88}
+    .player-modal-card>p{color:#9aa8bd;line-height:1.6}.player-modal-card label{display:block;margin:25px 0 9px;font:700 .68rem var(--font-mono);letter-spacing:.12em;color:#9aa8bd}
+    .player-modal-card input{width:100%;padding:15px 16px;border:1px solid rgba(130,153,185,.25);border-radius:9px;background:#070b14;color:#39ff88;font:600 .95rem var(--font-mono);outline:none}.player-modal-card input:focus{border-color:#39ff88;box-shadow:0 0 0 3px rgba(57,255,136,.1)}
+    .player-modal-error{min-height:18px;margin:7px 0 10px!important;color:#ff7185!important;font-size:.78rem}.player-submit{width:100%;justify-content:center}.player-modal-close{position:absolute;right:15px;top:12px;border:0;background:transparent;color:#9aa8bd;font-size:1.7rem;cursor:pointer}
+    @media(max-width:520px){.player-modal-card{padding:30px 22px}}
+  </style>
+
+</head>
+<body>
+
+  <!-- ============================================================
+       NAVBAR
+       ============================================================ -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo" aria-label="CRYPTO HUNT — back to top">
+        <span class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="10.5" width="14" height="10" rx="2"/>
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+            <circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="logo-text">CRYPTO<span class="accent">HUNT</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu" aria-label="Main navigation">
+        <ul class="nav-links">
+          <li><a href="#home" class="nav-link active">Home</a></li>
+          <li><a href="#about" class="nav-link">About</a></li>
+          <li><a href="#how-to-play" class="nav-link">How to Play</a></li>
+        </ul>
+        <div class="music-control" id="musicControl" aria-label="Background music controls">
+          <button type="button" class="music-btn" id="musicToggle" aria-pressed="false" title="Toggle background music">
+            <span class="eq-bars" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+            <span class="music-label" id="musicLabel">ON</span>
+          </button>
+          <button type="button" class="music-track-btn" id="musicPrevBtn" aria-label="Previous music track" title="Previous music track">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 4L9 12l10 8V4z"/><path d="M5 5v14"/>
+            </svg>
+          </button>
+          <select class="music-select" id="musicSelect" aria-label="Choose music track"></select>
+          <button type="button" class="music-track-btn" id="musicTrackBtn" aria-label="Next music track" title="Next music track">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/>
+            </svg>
+          </button>
+          <label class="music-vol-wrap" aria-label="Music volume">
+            <input type="range" class="music-volume" id="musicVolume" min="0" max="100" value="45" aria-label="Music volume">
+          </label>
+        </div>
+        <a href="#register" data-start-game="true" class="btn btn-nav">
+          <span class="dot-live" aria-hidden="true"></span> Play Now
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         HERO SECTION
+         ============================================================ -->
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="grid-overlay"></div>
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+        <div class="binary-stream s1">01000011 01010010 01011001 01010000 01010100 01001111</div>
+        <div class="binary-stream s2">-.-. .-. -.-- .--. - --- / .... ..- -. -</div>
+        <div class="binary-stream s3">FUBSWR KXQW · VHFUHW FRGH · FUDFN LW</div>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-content">
+          <span class="badge">
+            <span class="badge-pulse" aria-hidden="true"></span>
+            CYBER SECURITY CHALLENGE
+          </span>
+
+          <h1 class="hero-title glitch" data-text="CRYPTO HUNT">CRYPTO HUNT</h1>
+          <p class="hero-subtitle">THE SECRET CODE CHALLENGE</p>
+
+          <p class="hero-desc">
+            Decode the message. Crack the code. Prove your skills.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#register" data-start-game="true" class="btn btn-primary" id="startGameBtn">
+              <span>START GAME</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a href="#how-to-play" class="btn btn-ghost">How to Play</a>
+          </div>
+
+          <ul class="hero-stats" aria-label="Game overview">
+            <li><strong>3</strong><span>Levels</span></li>
+            <li><strong>3</strong><span>Cipher Methods</span></li>
+            <li><strong>36</strong><span>Random Codes</span></li>
+          </ul>
+        </div>
+
+        <!-- Terminal illustration -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="terminal">
+            <div class="terminal-header">
+              <span class="t-dot red"></span>
+              <span class="t-dot yellow"></span>
+              <span class="t-dot green"></span>
+              <span class="terminal-title">root@cryptohunt:~</span>
+            </div>
+            <div class="terminal-body" id="terminalBody">
+              <p class="t-line"><span class="t-prompt">$</span> intercept --channel 07</p>
+              <p class="t-line t-muted">[*] Incoming transmission detected...</p>
+              <p class="t-line"><span class="t-label">CIPHER</span> <span class="t-cipher">FUBSWR KXQW</span></p>
+              <p class="t-line"><span class="t-label">MORSE&nbsp;</span> <span class="t-cipher">-.-. .-. -.-- .--. - ---</span></p>
+              <p class="t-line"><span class="t-label">BINARY</span> <span class="t-cipher">01001000 01010101 01001110 01010100</span></p>
+              <p class="t-line"><span class="t-prompt">$</span> decrypt --auto</p>
+              <div class="t-line t-progress">
+                <span class="progress-track"><span class="progress-fill"></span></span>
+                <span class="progress-text">100%</span>
+              </div>
+              <p class="t-line"><span class="t-label">RESULT</span> <span class="t-decoded" id="decodedText">CRYPTO HUNT</span></p>
+              <p class="t-line t-success">[✓] ACCESS GRANTED<span class="cursor">_</span></p>
+            </div>
+          </div>
+
+          <div class="floating-chip chip-1">
+            <span class="chip-key">KEY</span> SHIFT +3
+          </div>
+          <div class="floating-chip chip-2">
+            <span class="chip-key">STATUS</span> ENCRYPTED
+          </div>
+        </div>
+      </div>
+
+      <a href="#about" class="scroll-hint" aria-label="Scroll to About section">
+        <span class="mouse"><span class="wheel"></span></span>
+      </a>
+    </section>
+
+    <!-- ============================================================
+         ABOUT SECTION
+         ============================================================ -->
+    <section class="section about" id="about">
+      <div class="container about-inner">
+        <div class="about-text reveal">
+          <span class="section-tag">// 01 — ABOUT</span>
+          <h2 class="section-title">WHAT IS <span class="accent">CRYPTO HUNT?</span></h2>
+          <p class="lead">
+            Crypto Hunt is an educational web game where you crack secret messages
+            using real cryptography techniques.
+          </p>
+          <p>
+            Every round gives you an encrypted message. Your mission is to figure out
+            how it was hidden, decode it, and type the original message. Along the way,
+            you will learn how classic ciphers and digital encodings work — the same
+            basic ideas behind how information is protected today.
+          </p>
+
+          <ul class="about-points">
+            <li>
+              <span class="point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>
+              </span>
+              <div>
+                <h3>Learn by Playing</h3>
+                <p>Understand cryptography through hands-on puzzles, not long theory.</p>
+              </div>
+            </li>
+            <li>
+              <span class="point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+              </span>
+              <div>
+                <h3>Step-by-Step Difficulty</h3>
+                <p>Start with simple letter shifts and work up to dots and dashes.</p>
+              </div>
+            </li>
+            <li>
+              <span class="point-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 2.5L7 14M12 14h5"/></svg>
+              </span>
+              <div>
+                <h3>Play in Your Browser</h3>
+                <p>No installation needed — open the website and start decoding.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="about-visual reveal" aria-hidden="true">
+          <div class="cipher-demo">
+            <div class="demo-row">
+              <span class="demo-label">ENCRYPTED</span>
+              <span class="demo-value enc">KHOOR</span>
+            </div>
+            <div class="demo-arrow">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+              <span>shift −3</span>
+            </div>
+            <div class="demo-row">
+              <span class="demo-label">DECODED</span>
+              <span class="demo-value dec">HELLO</span>
+            </div>
+            <div class="demo-letters">
+              <span>K→H</span><span>H→E</span><span>O→L</span><span>O→L</span><span>R→O</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LEVEL PREVIEW SECTION
+         ============================================================ -->
+    <section class="section levels" id="levels">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// 02 — LEVELS</span>
+          <h2 class="section-title">CHOOSE YOUR <span class="accent">CHALLENGE</span></h2>
+          <p class="section-sub">Three levels, three ways to hide a message. How far can you go?</p>
+        </div>
+
+        <div class="level-grid">
+          <!-- Level 1 -->
+          <article class="level-card easy reveal">
+            <div class="level-top">
+              <span class="level-num">LEVEL 01</span>
+              <span class="level-diff">EASY</span>
+            </div>
+            <div class="level-visual caesar" aria-hidden="true">
+              <div class="shift-row"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+              <div class="shift-arrow">+3</div>
+              <div class="shift-row shifted"><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span></div>
+            </div>
+            <h3 class="level-name">CAESAR CIPHER</h3>
+            <p class="level-desc">Decode secret messages using letter shifting.</p>
+            <div class="difficulty" aria-label="Difficulty 1 of 3">
+              <span class="diff-label">Difficulty</span>
+              <span class="diff-bars"><i class="on"></i><i></i><i></i></span>
+            </div>
+          </article>
+
+          <!-- Level 2 -->
+          <article class="level-card medium reveal">
+            <div class="level-top">
+              <span class="level-num">LEVEL 02</span>
+              <span class="level-diff">MEDIUM</span>
+            </div>
+            <div class="level-visual binary" aria-hidden="true">
+              <div class="bin-line"><span>01001000</span><span class="bin-char">H</span></div>
+              <div class="bin-line"><span>01001001</span><span class="bin-char">I</span></div>
+              <div class="bin-line"><span>00100001</span><span class="bin-char">!</span></div>
+            </div>
+            <h3 class="level-name">BINARY CODE</h3>
+            <p class="level-desc">Translate binary numbers into readable messages.</p>
+            <div class="difficulty" aria-label="Difficulty 2 of 3">
+              <span class="diff-label">Difficulty</span>
+              <span class="diff-bars"><i class="on"></i><i class="on"></i><i></i></span>
+            </div>
+          </article>
+
+          <!-- Level 3 -->
+          <article class="level-card hard reveal">
+            <div class="level-top">
+              <span class="level-num">LEVEL 03</span>
+              <span class="level-diff">HARD</span>
+            </div>
+            <div class="level-visual morse" aria-hidden="true">
+              <div class="morse-line">
+                <span class="m-dot"></span><span class="m-dot"></span><span class="m-dot"></span>
+                <span class="m-gap"></span>
+                <span class="m-dash"></span><span class="m-dash"></span><span class="m-dash"></span>
+                <span class="m-gap"></span>
+                <span class="m-dot"></span><span class="m-dot"></span><span class="m-dot"></span>
+              </div>
+              <div class="morse-caption">··· ‒‒‒ ··· &nbsp;=&nbsp; S O S</div>
+            </div>
+            <h3 class="level-name">MORSE CODE</h3>
+            <p class="level-desc">Crack secret messages using dots and dashes.</p>
+            <div class="difficulty" aria-label="Difficulty 3 of 3">
+              <span class="diff-label">Difficulty</span>
+              <span class="diff-bars"><i class="on"></i><i class="on"></i><i class="on"></i></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HOW TO PLAY SECTION
+         ============================================================ -->
+    <section class="section how" id="how-to-play">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-tag">// 03 — HOW TO PLAY</span>
+          <h2 class="section-title">FOUR STEPS TO <span class="accent">CRACK IT</span></h2>
+          <p class="section-sub">Simple to learn, satisfying to master.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-num">01</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>
+            </span>
+            <h3>Start the Game</h3>
+            <p>Click START GAME and choose your level to begin the mission.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">02</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/><path d="M8.5 11h5"/></svg>
+            </span>
+            <h3>Decode the Message</h3>
+            <p>Study the encrypted text and use the right technique to reveal it.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">03</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+            </span>
+            <h3>Submit Your Answer</h3>
+            <p>Type the decoded message and submit it to check if you cracked it.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step-num">04</span>
+            <span class="step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+            </span>
+            <h3>Earn Your Score</h3>
+            <p>Crack each random 2–3 word phrase within 2 minutes to keep max points — after 2:00, score drops every minute.</p>
+          </li>
+        </ol>
+
+        <!-- Call to action -->
+        <div class="cta reveal">
+          <div class="cta-text">
+            <h3>READY TO <span class="accent">BREAK THE CODE?</span></h3>
+            <p>The first encrypted message is waiting for you.</p>
+          </div>
+          <a href="#register" data-start-game="true" class="btn btn-primary">
+            <span>START GAME</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#home" class="logo">
+          <span class="logo-text">CRYPTO<span class="accent">HUNT</span></span>
+        </a>
+        <p>Educational Cryptography Game</p>
+      </div>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#how-to-play">How to Play</a></li>
+      </ul>
+      <p class="footer-copy">&copy; 2026 CRYPTO HUNT. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Frame layar penuh agar perpindahan Home <-> Game <-> Result menjaga musik terus menyala tanpa putus -->
+  <iframe id="appFrame" class="app-frame" title="CRYPTO HUNT Game View" hidden></iframe>
+
+  <!-- Player registration modal -->
+  <div class="player-modal" id="playerModal" hidden role="dialog" aria-modal="true" aria-labelledby="playerModalTitle">
+    <div class="player-modal-backdrop" data-close-registration></div>
+    <form class="player-modal-card" id="playerForm">
+      <button class="player-modal-close" type="button" aria-label="Close" data-close-registration>&times;</button>
+      <span class="player-modal-kicker">// IDENTIFICATION REQUIRED</span>
+      <h2 id="playerModalTitle">WELCOME, <span>AGENT!</span></h2>
+      <p>Enter your name or team name before starting the mission.</p>
+      <label for="playerNameInput">PLAYER / TEAM NAME</label>
+      <input id="playerNameInput" name="playerName" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Agent Nova" required>
+      <p class="player-modal-error" id="playerNameError" aria-live="polite"></p>
+      <button class="btn btn-primary player-submit" type="submit">START MISSION <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+
+
+  <script>
+    (function(){
+      var modal=document.getElementById('playerModal');
+      var form=document.getElementById('playerForm');
+      var input=document.getElementById('playerNameInput');
+      var error=document.getElementById('playerNameError');
+      var frame=document.getElementById('appFrame');
+      function openRegistration(){modal.hidden=false;error.textContent='';setTimeout(function(){input.focus();},30);}
+      function closeRegistration(){modal.hidden=true;}
+      document.addEventListener('click',function(e){
+        var start=e.target.closest&&e.target.closest('[data-start-game]');
+        if(start){e.preventDefault();openRegistration();return;}
+        if(e.target.closest&&e.target.closest('[data-close-registration]'))closeRegistration();
+      });
+      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!modal.hidden)closeRegistration();});
+      form.addEventListener('submit',function(e){
+        e.preventDefault();var name=input.value.trim().replace(/\s+/g,' ');
+        if(!name){error.textContent='Please enter your name or team name.';input.focus();return;}
+        try{localStorage.setItem('cryptoHuntPlayerName',name);}catch(err){}
+        closeRegistration();
+        if(frame){frame.src='game.html';frame.hidden=false;document.body.classList.add('app-frame-open');try{if(location.hash!=='#play')location.hash='play';}catch(err){}}
+      });
+    })();
+  </script>
+
+  <!-- Background Music & Audio Engine -->
+  <script src="audio.js"></script>
+
+  <!-- ============================================================
+       SCRIPT (vanilla JS — UI only: menu, active link, reveal, decode effect)
+       ============================================================ -->
+  <script>
+    (function () {
+      'use strict';
+
+      var navbar    = document.getElementById('navbar');
+      var navToggle = document.getElementById('navToggle');
+      var navMenu   = document.getElementById('navMenu');
+      var navLinks  = document.querySelectorAll('.nav-link');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---------- 1. Mobile menu toggle ---------- */
+      function closeMenu() {
+        navMenu.classList.remove('open');
+        navToggle.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+        navToggle.setAttribute('aria-label', 'Open navigation menu');
+        document.body.classList.remove('menu-open');
+      }
+
+      navToggle.addEventListener('click', function () {
+        var isOpen = navMenu.classList.toggle('open');
+        navToggle.classList.toggle('open', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+        navToggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+        document.body.classList.toggle('menu-open', isOpen);
+      });
+
+      // Close the menu after any link inside it is clicked
+      navMenu.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeMenu();
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 860) closeMenu();
+      });
+
+      /* ---------- 2. Navbar background on scroll ---------- */
+      function onScroll() {
+        navbar.classList.toggle('scrolled', window.scrollY > 20);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* ---------- 3. Active nav link based on visible section ---------- */
+      // "levels" sits between About and How to Play, so it keeps About active.
+      var sectionToLink = { home: 'home', about: 'about', levels: 'about', 'how-to-play': 'how-to-play' };
+
+      function setActive(id) {
+        navLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) setActive(sectionToLink[entry.target.id]);
+          });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+
+        Object.keys(sectionToLink).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) sectionObserver.observe(el);
+        });
+      }
+
+      /* ---------- 4. Reveal-on-scroll animation ---------- */
+      var revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !reduceMotion) {
+        var revealObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+        revealEls.forEach(function (el) { revealObserver.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('visible'); });
+      }
+
+      /* ---------- 5. Terminal "decrypt" scramble effect (visual only) ---------- */
+      var decoded = document.getElementById('decodedText');
+      if (decoded && !reduceMotion) {
+        var finalText = decoded.textContent;
+        var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@';
+
+        function scramble() {
+          var frame = 0;
+          var total = 28;
+          var timer = setInterval(function () {
+            var out = '';
+            for (var i = 0; i < finalText.length; i++) {
+              if (finalText[i] === ' ') { out += ' '; continue; }
+              out += (i < (frame / total) * finalText.length)
+                ? finalText[i]
+                : glyphs[Math.floor(Math.random() * glyphs.length)];
+            }
+            decoded.textContent = out;
+            frame++;
+            if (frame > total) {
+              clearInterval(timer);
+              decoded.textContent = finalText;
+            }
+          }, 45);
+        }
+
+        // Start after the terminal lines finish appearing, then repeat
+        setTimeout(function () {
+          scramble();
+          setInterval(scramble, 6000);
+        }, 3200);
+      }
+    })();
+  </script>
+</body>
+</html>

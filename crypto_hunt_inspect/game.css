@@ -1,0 +1,947 @@
+/* ==================================================================
+   CRYPTO HUNT — Game Interface
+   File   : game.css  (Orang 2)
+   Catatan: file ini dipakai SETELAH home.css (Orang 1), sehingga
+            font, warna (design tokens), tombol .btn, navbar, dan
+            animasi dasar (fadeUp, blink, float) diambil dari sana.
+   ================================================================== */
+
+/* ------------------------------------------------------------------
+   1. BASE HALAMAN GAME
+   ------------------------------------------------------------------ */
+[hidden] { display: none !important; }
+
+.game-page {
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 70% 15%, var(--bg-2) 0%, var(--bg) 65%);
+}
+
+.game-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.game {
+  position: relative;
+  z-index: 1;
+  padding: calc(var(--nav-h) + 28px) 0 72px;
+}
+
+/* Navbar halaman game: selalu ber-background (tidak menunggu scroll) */
+.navbar.game-navbar {
+  background: rgba(5, 7, 13, 0.8);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom-color: var(--border-soft);
+}
+
+.nav-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+.nav-status .dot-live { color: var(--neon); box-shadow: 0 0 8px var(--neon); }
+
+.game-navbar .btn-nav { gap: 8px; }
+
+/* ---- Wrapper kontrol navbar kanan (style .music-control ada di home.css) ---- */
+.nav-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Tombol nonaktif (dipakai untuk hint / submit) */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none;
+}
+.btn:disabled::before { display: none; }
+
+/* ------------------------------------------------------------------
+   2. HUD — progres level & skor
+   ------------------------------------------------------------------ */
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  margin-bottom: 24px;
+  padding: 18px 22px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: rgba(13, 20, 38, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: fadeUp 0.6s var(--ease) both;
+}
+
+/* ---- stepper level ---- */
+.level-track {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  max-width: 600px;
+}
+
+.track-step {
+  --step-accent: var(--neon);
+  --step-soft: rgba(57, 255, 136, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+.track-step[data-level="2"] { --step-accent: var(--cyan); --step-soft: rgba(34, 211, 238, 0.12); }
+.track-step[data-level="3"] { --step-accent: var(--red);  --step-soft: rgba(255, 77, 109, 0.12); }
+.track-step:last-child { flex: 0 0 auto; }
+
+/* garis penghubung antar-step */
+.track-step:not(:last-child)::after {
+  content: '';
+  flex: 1;
+  min-width: 18px;
+  height: 2px;
+  margin: 0 6px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--border-soft) 0 6px, transparent 6px 10px);
+  transition: background 0.4s ease;
+}
+.track-step.is-done:not(:last-child)::after {
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon-glow);
+}
+
+.track-dot {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 40px; height: 40px;
+  font-family: var(--font-head);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  background: var(--bg);
+  transition: color 0.3s ease, border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+.track-check { display: none; }
+
+.track-info { display: flex; flex-direction: column; line-height: 1.25; }
+.track-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+.track-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* status: aktif */
+.track-step.is-active .track-dot {
+  color: var(--step-accent);
+  border-color: var(--step-accent);
+  background: var(--step-soft);
+  box-shadow: 0 0 0 4px var(--step-soft), 0 0 18px -2px var(--step-accent);
+}
+.track-step.is-active .track-label { color: var(--step-accent); }
+.track-step.is-active .track-name  { color: var(--text); }
+
+/* status: selesai */
+.track-step.is-done .track-dot {
+  color: var(--bg);
+  border-color: var(--neon);
+  background: var(--neon);
+  box-shadow: 0 0 14px var(--neon-glow);
+}
+.track-step.is-done .track-num   { display: none; }
+.track-step.is-done .track-check { display: block; }
+.track-step.is-done .track-name  { color: var(--text); }
+
+/* status: terkunci */
+.track-step.is-locked .track-dot,
+.track-step.is-locked .track-info { opacity: 0.55; }
+
+/* ---- statistik ---- */
+.hud-stats { display: flex; gap: 10px; }
+
+.stat {
+  min-width: 88px;
+  padding: 8px 12px;
+  text-align: center;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(5, 7, 13, 0.55);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.stat dt {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+.stat dd {
+  font-family: var(--font-head);
+  font-size: 1.24rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.stat-score { border-color: var(--border); }
+.stat-score dd { color: var(--neon); text-shadow: 0 0 12px var(--neon-glow); }
+.stat dd.bump { animation: bump 0.45s var(--ease); }
+
+.stat-timer {
+  min-width: 98px;
+  border-color: rgba(34, 211, 238, 0.25);
+}
+.stat-timer dd {
+  color: var(--cyan);
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+}
+.stat-timer[data-status="warning"] {
+  border-color: rgba(254, 188, 46, 0.45);
+  background: rgba(254, 188, 46, 0.06);
+}
+.stat-timer[data-status="warning"] dd {
+  color: #febc2e;
+  text-shadow: 0 0 12px rgba(254, 188, 46, 0.4);
+}
+.stat-timer[data-status="penalty"] {
+  border-color: rgba(255, 77, 109, 0.55);
+  background: rgba(255, 77, 109, 0.08);
+}
+.stat-timer[data-status="penalty"] dd {
+  color: var(--red);
+  text-shadow: 0 0 12px rgba(255, 77, 109, 0.45);
+}
+.stat-timer[data-status="solved"] {
+  border-color: var(--border);
+}
+.stat-timer[data-status="solved"] dd {
+  color: var(--neon);
+  text-shadow: 0 0 12px var(--neon-glow);
+}
+.stat-timer.is-penalty-flash { animation: penaltyPulse 0.65s ease; }
+
+/* ------------------------------------------------------------------
+   3. LAYOUT UTAMA
+   ------------------------------------------------------------------ */
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ------------------------------------------------------------------
+   4. KARTU TANTANGAN
+   ------------------------------------------------------------------ */
+.challenge,
+.intel {
+  --accent: var(--neon);
+  --accent-soft: rgba(57, 255, 136, 0.08);
+}
+.challenge.medium, .intel.medium { --accent: var(--cyan); --accent-soft: rgba(34, 211, 238, 0.08); }
+.challenge.hard,   .intel.hard   { --accent: var(--red);  --accent-soft: rgba(255, 77, 109, 0.08); }
+
+.challenge {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(13, 20, 38, 0.94), rgba(5, 7, 13, 0.96));
+  box-shadow:
+    0 0 0 1px rgba(57, 255, 136, 0.04),
+    0 30px 80px -24px rgba(0, 0, 0, 0.85),
+    0 0 60px -28px var(--accent);
+  overflow: hidden;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
+  animation: fadeUp 0.6s 0.08s var(--ease) both;
+}
+
+/* garis warna di atas kartu (mengikuti level) */
+.challenge::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  z-index: 2;
+}
+
+/* efek scanline seperti terminal di Home */
+.challenge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 3px);
+  pointer-events: none;
+}
+
+.challenge.is-entering { animation: levelIn 0.55s var(--ease) both; }
+
+.challenge.is-solved {
+  border-color: rgba(57, 255, 136, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(57, 255, 136, 0.15),
+    0 30px 80px -24px rgba(0, 0, 0, 0.85),
+    0 0 70px -20px var(--neon-glow);
+}
+
+.console-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.02);
+}
+.console-title {
+  margin: 0 auto;
+  padding-right: 50px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.challenge-body {
+  position: relative;
+  z-index: 1;
+  padding: 28px 30px 30px;
+}
+
+.challenge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.challenge-title {
+  margin: 18px 0 8px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+}
+
+.challenge-mission {
+  max-width: 580px;
+  color: var(--text-muted);
+}
+
+/* ---- panel waktu pengerjaan & penalti interval ---- */
+.timer-panel {
+  --tm: var(--cyan);
+  margin-top: 20px;
+  padding: 14px 16px;
+  border: 1px solid rgba(34, 211, 238, 0.24);
+  border-radius: var(--radius-sm);
+  background: rgba(5, 7, 13, 0.62);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+.timer-panel[data-status="warning"] {
+  --tm: #febc2e;
+  border-color: rgba(254, 188, 46, 0.42);
+  background: rgba(254, 188, 46, 0.05);
+}
+.timer-panel[data-status="penalty"] {
+  --tm: var(--red);
+  border-color: rgba(255, 77, 109, 0.48);
+  background: rgba(255, 77, 109, 0.06);
+}
+.timer-panel[data-status="solved"] {
+  --tm: var(--neon);
+  border-color: rgba(57, 255, 136, 0.35);
+  background: rgba(57, 255, 136, 0.05);
+}
+.timer-panel.is-penalty-flash {
+  animation: penaltyPulse 0.65s ease;
+}
+
+.timer-panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.timer-readout {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.timer-icon { color: var(--tm); flex-shrink: 0; }
+.timer-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+.timer-clock {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--tm);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--tm) 40%, transparent);
+}
+.timer-total {
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-worth {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.worth-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+.worth-value {
+  display: inline-block;
+  padding: 3px 10px;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--neon);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(57, 255, 136, 0.08);
+  font-variant-numeric: tabular-nums;
+}
+.timer-panel[data-status="penalty"] .worth-value {
+  color: #ffb4c2;
+  border-color: rgba(255, 77, 109, 0.45);
+  background: rgba(255, 77, 109, 0.12);
+}
+.worth-value.bump { animation: bump 0.45s var(--ease); }
+
+.timer-progress-track {
+  height: 5px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.timer-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--tm);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tm) 60%, transparent);
+  transition: width 0.35s linear, background 0.3s ease;
+}
+
+.timer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+.timer-status-text { color: var(--text-muted); }
+.timer-panel[data-status="warning"] .timer-status-text { color: #f6d57a; }
+.timer-panel[data-status="penalty"] .timer-status-text { color: #ff8fa3; }
+.timer-panel[data-status="solved"]  .timer-status-text { color: var(--neon); }
+
+.timer-rule-tag {
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+}
+
+/* ---- kotak pesan rahasia ---- */
+.cipher-box {
+  position: relative;
+  margin-top: 24px;
+  padding: 18px 22px 24px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(circle at 50% 0%, var(--accent-soft), transparent 70%),
+    rgba(5, 7, 13, 0.65);
+}
+
+.cipher-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cipher-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+.copy-btn.copied { color: var(--neon); border-color: var(--neon); }
+
+.cipher-text {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: clamp(1.4rem, 3.6vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+/* pesan panjang (morse / binary multi-kata) diperkecil otomatis oleh JS */
+.cipher-text.is-long {
+  font-size: clamp(1rem, 2.2vw, 1.28rem);
+  letter-spacing: 0.08em;
+  word-spacing: 0.28em;
+}
+.cipher-text.is-very-long {
+  font-size: clamp(0.88rem, 1.7vw, 1.06rem);
+  line-height: 1.75;
+  letter-spacing: 0.06em;
+  word-spacing: 0.42em;
+}
+.cipher-text.is-solved {
+  color: var(--neon);
+  text-shadow: 0 0 18px var(--neon-glow);
+}
+
+/* popup "+100 PTS" atau "-10 PTS" (diposisikan di sebelah kiri tombol COPY) */
+.points-pop {
+  position: absolute;
+  top: 14px;
+  right: 98px;
+  font-family: var(--font-head);
+  font-weight: 900;
+  font-size: 1.05rem;
+  color: var(--neon);
+  text-shadow: 0 0 14px var(--neon-glow);
+  pointer-events: none;
+  animation: popUp 1.4s var(--ease) forwards;
+}
+.points-pop.is-negative {
+  color: var(--red);
+  text-shadow: 0 0 14px rgba(255, 77, 109, 0.55);
+}
+
+/* ---- kotak hint ---- */
+.hint-box {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid rgba(254, 188, 46, 0.32);
+  border-radius: var(--radius-sm);
+  background: rgba(254, 188, 46, 0.06);
+  animation: fadeUp 0.4s var(--ease) both;
+}
+.hint-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  color: #febc2e;
+  border: 1px solid rgba(254, 188, 46, 0.35);
+  border-radius: 8px;
+}
+.hint-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: #febc2e;
+}
+.hint-text { font-size: 0.94rem; color: #f3e3b5; }
+
+/* ---- form jawaban ---- */
+.answer-form { margin-top: 26px; }
+
+.answer-label {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+
+.input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 58px;
+  padding: 0 18px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: rgba(5, 7, 13, 0.75);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.input-wrap:focus-within {
+  border-color: var(--neon);
+  box-shadow: 0 0 0 3px rgba(57, 255, 136, 0.12), 0 0 24px -8px var(--neon-glow);
+}
+
+.input-prompt {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--neon);
+  animation: blink 1.2s steps(1) infinite;
+}
+
+.answer-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  caret-color: var(--neon);
+}
+.answer-input:focus-visible { outline: none; }
+.answer-input::placeholder {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+}
+.answer-input:disabled { cursor: not-allowed; }
+
+/* status input */
+.input-wrap.is-wrong {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(255, 77, 109, 0.14), 0 0 24px -8px rgba(255, 77, 109, 0.6);
+  animation: shake 0.42s ease;
+}
+.input-wrap.is-wrong .input-prompt { color: var(--red); }
+
+.input-wrap.is-correct {
+  border-color: var(--neon);
+  background: rgba(57, 255, 136, 0.06);
+}
+.input-wrap.is-correct .answer-input { color: var(--neon); }
+.input-wrap.is-correct .input-prompt { animation: none; }
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.btn-hint   { padding: 14px 22px; }
+.btn-submit { padding: 15px 30px; }
+.btn-hint:hover:not(:disabled) { color: #febc2e; border-color: #febc2e; background: rgba(254, 188, 46, 0.06); }
+
+/* ---- feedback benar / salah ---- */
+.feedback {
+  --fb: var(--cyan);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  color: var(--fb);
+  border: 1px solid color-mix(in srgb, var(--fb) 40%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--fb) 8%, transparent);
+  animation: fadeUp 0.35s var(--ease) both;
+}
+.feedback[data-type="success"] { --fb: var(--neon); }
+.feedback[data-type="error"]   { --fb: var(--red); }
+.feedback[data-type="warning"] { --fb: #febc2e; }
+.feedback[data-type="info"]    { --fb: var(--cyan); }
+
+.feedback-icon::before { content: '[i]'; font-weight: 700; }
+.feedback[data-type="success"] .feedback-icon::before { content: '[✓]'; }
+.feedback[data-type="error"]   .feedback-icon::before { content: '[✗]'; }
+.feedback[data-type="warning"] .feedback-icon::before { content: '[!]'; }
+
+/* ---- lanjut ke level berikutnya ---- */
+.next-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background:
+    radial-gradient(circle at 0% 50%, rgba(57, 255, 136, 0.14), transparent 60%),
+    rgba(5, 7, 13, 0.6);
+  animation: fadeUp 0.45s 0.15s var(--ease) both;
+}
+.next-text { display: flex; flex-direction: column; }
+.next-text strong {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  color: var(--neon);
+  text-shadow: 0 0 12px var(--neon-glow);
+}
+.next-text span { font-size: 0.88rem; color: var(--text-muted); }
+
+/* ------------------------------------------------------------------
+   5. PANEL INTEL
+   ------------------------------------------------------------------ */
+.intel {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  padding: 24px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  animation: fadeUp 0.6s 0.16s var(--ease) both;
+}
+.intel .section-tag { margin-bottom: 8px; color: var(--accent); }
+
+.intel-block { animation: fadeUp 0.45s var(--ease) both; }
+
+.intel-method {
+  margin-bottom: 10px;
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.intel-block p { font-size: 0.92rem; color: var(--text-muted); }
+.intel-block p b { color: var(--accent); }
+
+.intel-sub {
+  margin: 20px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem !important;
+  letter-spacing: 0.16em;
+  color: var(--text-dim) !important;
+}
+
+/* tabel referensi (Caesar / ASCII / Morse) */
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 6px;
+}
+.ref-grid li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: rgba(5, 7, 13, 0.5);
+}
+.ref-grid li b { color: var(--accent); font-weight: 700; }
+.morse-grid { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+.morse-grid li { letter-spacing: 0.12em; }
+.caesar-grid li { justify-content: center; }
+.caesar-grid li i { font-style: normal; color: var(--text-dim); }
+
+/* contoh nilai bit (binary) */
+.bit-row {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.bit-row li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  font-family: var(--font-mono);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  background: rgba(5, 7, 13, 0.5);
+}
+.bit-row span { font-size: 0.6rem; color: var(--text-dim); }
+.bit-row b    { font-size: 0.95rem; color: var(--text-muted); }
+.bit-row li.on {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  background: var(--accent-soft);
+}
+.bit-row li.on b { color: var(--accent); }
+.bit-sum {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem !important;
+  text-align: center;
+}
+
+.intel-tips {
+  display: grid;
+  gap: 6px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-soft);
+}
+.intel-tips li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+.intel-tips li::before {
+  content: '›';
+  position: absolute;
+  left: 2px;
+  color: var(--neon);
+  font-weight: 700;
+}
+.intel-tips b { color: var(--text); }
+
+/* ------------------------------------------------------------------
+   6. PREVIEW BADGE
+   ------------------------------------------------------------------ */
+.preview-badge {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 50;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: #febc2e;
+  border: 1px solid rgba(254, 188, 46, 0.35);
+  border-radius: 6px;
+  background: rgba(5, 7, 13, 0.9);
+}
+
+/* ------------------------------------------------------------------
+   7. KEYFRAMES (tambahan khusus halaman game)
+   ------------------------------------------------------------------ */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes bump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+@keyframes popUp {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.8); }
+  20%  { opacity: 1; transform: translateY(0) scale(1.1); }
+  70%  { opacity: 1; transform: translateY(-8px) scale(1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(1); }
+}
+@keyframes levelIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.99); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes penaltyPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.55); }
+  50%  { box-shadow: 0 0 0 6px rgba(255, 77, 109, 0.16); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
+}
+
+/* ------------------------------------------------------------------
+   8. RESPONSIVE
+   ------------------------------------------------------------------ */
+@media (max-width: 1280px) {
+  .nav-status { display: none; }
+}
+
+@media (max-width: 1024px) {
+  .game-layout { grid-template-columns: 1fr; }
+  .intel { position: static; }
+}
+
+@media (max-width: 860px) {
+  .hud { flex-direction: column; align-items: stretch; gap: 18px; }
+  .level-track { max-width: none; }
+  .hud-stats { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .hud-stats .stat { min-width: 0; }
+  .music-vol-wrap { display: none; }
+}
+
+@media (max-width: 560px) {
+  .game { padding-top: calc(var(--nav-h) + 18px); }
+  .hud { padding: 16px; }
+  .hud-stats { grid-template-columns: repeat(2, 1fr); }
+  .track-info { display: none; }
+  .track-step { gap: 0; }
+  .track-step:not(:last-child)::after { margin: 0 8px; }
+
+  .music-label { display: none; }
+  .music-select { max-width: 112px; font-size: 0.62rem; }
+  .music-control { padding: 4px 6px; gap: 4px; }
+  .nav-controls { gap: 6px; }
+
+  .console-title { padding-right: 30px; font-size: 0.68rem; }
+  .challenge-body { padding: 22px 18px 24px; }
+  .cipher-box { padding: 16px 16px 20px; }
+  .timer-rule-tag { display: none; }
+
+  .form-actions .btn { flex: 1; }
+  .next-wrap { flex-direction: column; align-items: stretch; text-align: center; }
+  .next-wrap .btn { width: 100%; }
+
+  .intel { padding: 20px 18px; }
+  .game-navbar .btn-nav { padding: 9px 12px; font-size: 0.64rem; }
+}

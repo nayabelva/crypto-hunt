@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CRYPTO HUNT — Game Interface. Decode the intercepted message and submit your answer.">
+  <meta name="theme-color" content="#05070d">
+  <title>Play — CRYPTO HUNT</title>
+
+  <!-- Favicon (sama dengan halaman Home) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2305070d'/%3E%3Crect x='9' y='14' width='14' height='11' rx='2' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3Cpath d='M12 14v-3a4 4 0 0 1 8 0v3' fill='none' stroke='%2339ff88' stroke-width='2'/%3E%3Ccircle cx='16' cy='19.5' r='1.6' fill='%2339ff88'/%3E%3C/svg%3E">
+
+  <!-- home.css (Orang 1): font, warna, tombol, navbar  -->
+  <link rel="stylesheet" href="home.css">
+  <!-- game.css (Orang 2): khusus tampilan halaman permainan -->
+  <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page">
+<!-- PLAYER NAME SCREEN -->
+<div class="name-screen" id="nameScreen">
+  <form class="name-card" id="nameForm" novalidate>
+
+    <span class="section-tag">// IDENTIFICATION REQUIRED</span>
+
+    <h1>WELCOME TO <span class="accent">CRYPTO HUNT</span></h1>
+
+    <p>
+      Before starting your mission, identify yourself, Agent.
+    </p>
+
+    <label for="playerNameInput">YOUR CODENAME</label>
+
+    <input
+      type="text"
+      id="playerNameInput"
+      placeholder="Enter your name..."
+      maxlength="20"
+      autocomplete="off"
+      required
+    >
+
+    <button type="submit" class="btn btn-primary">
+      START MISSION →
+    </button>
+
+    <span class="name-error" id="nameError" hidden>
+      Please enter your name first.
+    </span>
+
+  </form>
+</div>
+  <!-- Background dekoratif (memakai class dari home.css) -->
+  <div class="game-bg" aria-hidden="true">
+    <div class="grid-overlay"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR
+       ============================================================ -->
+  <header class="navbar game-navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="CRYPTO HUNT — back to Home">
+        <span class="logo-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="10.5" width="14" height="10" rx="2"/>
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>
+            <circle cx="12" cy="15.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </span>
+        <span class="logo-text">CRYPTO<span class="accent">HUNT</span></span>
+      </a>
+
+      <div class="nav-status">
+        <span class="dot-live" aria-hidden="true"></span>
+        SECURE CHANNEL · MISSION IN PROGRESS
+        <span class="player-name" id="playerNameDisplay" aria-label="Current player"></span>
+      </div>
+
+      <div class="nav-controls">
+        <!-- Kontrol Musik Latar 8 Trek (audio.js) -->
+        <div class="music-control" id="musicControl" aria-label="Background music controls">
+          <button type="button" class="music-btn" id="musicToggle" aria-pressed="false" title="Toggle background music">
+            <span class="eq-bars" aria-hidden="true">
+              <i></i><i></i><i></i>
+            </span>
+            <span class="music-label" id="musicLabel">ON</span>
+          </button>
+          <button type="button" class="music-track-btn" id="musicPrevBtn" aria-label="Previous music track" title="Previous music track">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 4L9 12l10 8V4z"/><path d="M5 5v14"/>
+            </svg>
+          </button>
+          <select class="music-select" id="musicSelect" aria-label="Choose music track"></select>
+          <button type="button" class="music-track-btn" id="musicTrackBtn" aria-label="Next music track" title="Next music track">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 4l10 8-10 8V4z"/><path d="M19 5v14"/>
+            </svg>
+          </button>
+          <label class="music-vol-wrap" aria-label="Music volume">
+            <input type="range" class="music-volume" id="musicVolume" min="0" max="100" value="45" aria-label="Music volume">
+          </label>
+        </div>
+
+        <a href="index.html" class="btn btn-nav" id="exitBtn">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+          EXIT GAME
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="game">
+    <div class="container">
+
+      <!-- ============================================================
+           HUD — progres level + waktu + skor
+           ============================================================ -->
+      <section class="hud" aria-label="Game status">
+        <ol class="level-track" id="levelTrack" aria-label="Level progress">
+          <li class="track-step is-active" data-level="1" aria-current="step">
+            <span class="track-dot">
+              <span class="track-num">01</span>
+              <svg class="track-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="track-info">
+              <span class="track-label">EASY</span>
+              <span class="track-name">Caesar</span>
+            </span>
+          </li>
+          <li class="track-step is-locked" data-level="2">
+            <span class="track-dot">
+              <span class="track-num">02</span>
+              <svg class="track-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="track-info">
+              <span class="track-label">MEDIUM</span>
+              <span class="track-name">Binary</span>
+            </span>
+          </li>
+          <li class="track-step is-locked" data-level="3">
+            <span class="track-dot">
+              <span class="track-num">03</span>
+              <svg class="track-check" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            <span class="track-info">
+              <span class="track-label">HARD</span>
+              <span class="track-name">Morse</span>
+            </span>
+          </li>
+        </ol>
+
+        <dl class="hud-stats">
+          <div class="stat stat-timer" id="timerStat" data-status="safe">
+            <dt>TIME</dt>
+            <dd id="timerValue">00:00</dd>
+          </div>
+          <div class="stat stat-score">
+            <dt>SCORE</dt>
+            <dd id="scoreValue">0</dd>
+          </div>
+          <div class="stat">
+            <dt>ATTEMPTS</dt>
+            <dd id="attemptsValue">0</dd>
+          </div>
+          <div class="stat">
+            <dt>HINTS</dt>
+            <dd id="hintsValue">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="game-layout">
+
+        <!-- ============================================================
+             KARTU TANTANGAN (level + timer + pertanyaan + input jawaban)
+             ============================================================ -->
+        <section class="challenge easy" id="challenge" aria-labelledby="levelTitle">
+          <div class="console-header">
+            <span class="t-dot red"></span>
+            <span class="t-dot yellow"></span>
+            <span class="t-dot green"></span>
+            <span class="console-title" id="consoleTitle">root@cryptohunt:~/level-01</span>
+          </div>
+
+          <div class="challenge-body">
+            <div class="challenge-top">
+              <span class="level-num" id="levelNum">LEVEL 01 / 03</span>
+              <span class="level-diff" id="levelDiff">EASY</span>
+            </div>
+
+            <h1 class="challenge-title" id="levelTitle">CAESAR CIPHER</h1>
+            <p class="challenge-mission" id="levelMission">
+              Every letter was shifted 3 positions forward in the alphabet.
+              Shift each letter back by 3 to reveal the original message.
+            </p>
+
+            <!-- Panel Waktu Pengerjaan & Interval Penalti Poin -->
+            <div class="timer-panel" id="timerPanel" data-status="safe" aria-label="Level timer and score penalty">
+              <div class="timer-panel-top">
+                <div class="timer-readout">
+                  <svg class="timer-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/>
+                  </svg>
+                  <span class="timer-label">WORK TIME</span>
+                  <strong class="timer-clock" id="levelTimerText">00:00</strong>
+                  <span class="timer-total" id="totalTimerText">TOTAL 00:00</span>
+                </div>
+                <div class="timer-worth">
+                  <span class="worth-label">LEVEL WORTH</span>
+                  <strong class="worth-value" id="potentialPointsValue">100 PTS</strong>
+                </div>
+              </div>
+
+              <div class="timer-progress-track" aria-hidden="true">
+                <span class="timer-progress-fill" id="timerProgressFill"></span>
+              </div>
+
+              <div class="timer-meta">
+                <span class="timer-status-text" id="timerStatusText">Safe zone · Penalty (-10 pts) in 02:00</span>
+                <span class="timer-rule-tag">2M GRACE · −10 PTS / MIN</span>
+              </div>
+            </div>
+
+            <!-- Pesan rahasia -->
+            <div class="cipher-box" id="cipherBox">
+              <div class="cipher-box-head">
+                <span class="cipher-label" id="cipherLabel">INTERCEPTED MESSAGE</span>
+                <button type="button" class="copy-btn" id="copyBtn" aria-label="Copy encrypted message">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  <span id="copyText">COPY</span>
+                </button>
+              </div>
+              <p class="cipher-text" id="cipherText">PHHW DW GDZQ</p>
+            </div>
+
+            <!-- Kotak hint (tersembunyi sampai tombol HINT ditekan) -->
+            <div class="hint-box" id="hintBox" hidden>
+              <span class="hint-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+              </span>
+              <div>
+                <span class="hint-title">HINT UNLOCKED</span>
+                <p class="hint-text" id="hintText"></p>
+              </div>
+            </div>
+
+            <!-- Form jawaban -->
+            <form class="answer-form" id="answerForm" autocomplete="off" novalidate>
+              <label class="answer-label" for="answerInput">YOUR DECODED MESSAGE</label>
+              <div class="input-wrap" id="inputWrap">
+                <span class="input-prompt" aria-hidden="true">&gt;_</span>
+                <input
+                  class="answer-input"
+                  id="answerInput"
+                  name="answer"
+                  type="text"
+                  placeholder="Enter decoded message (2-3 words)"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="80">
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="btn btn-ghost btn-hint" id="hintBtn">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z"/></svg>
+                  <span>HINT</span>
+                </button>
+                <button type="submit" class="btn btn-primary btn-submit" id="submitBtn">
+                  <span>SUBMIT</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+                </button>
+              </div>
+            </form>
+
+            <!-- Pesan benar / salah / penalti -->
+            <div class="feedback" id="feedback" role="status" aria-live="polite" hidden>
+              <span class="feedback-icon" aria-hidden="true"></span>
+              <p class="feedback-text" id="feedbackText"></p>
+            </div>
+
+            <!-- Muncul setelah jawaban benar -->
+            <div class="next-wrap" id="nextWrap" hidden>
+              <div class="next-text">
+                <strong>[✓] ACCESS GRANTED</strong>
+                <span id="nextSubtext">Message decrypted successfully.</span>
+              </div>
+              <button type="button" class="btn btn-primary" id="nextBtn">
+                <span id="nextLabel">NEXT LEVEL</span>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================
+             PANEL INTEL (materi singkat tiap metode)
+             ============================================================ -->
+        <aside class="intel easy" id="intel" aria-label="Cipher reference">
+          <span class="section-tag">// INTEL</span>
+
+          <!-- Level 1: Caesar -->
+          <div class="intel-block" data-intel="1">
+            <h2 class="intel-method">CAESAR CIPHER</h2>
+            <p>
+              One of the oldest ciphers, used by Julius Caesar. Every letter is moved
+              a fixed number of places along the alphabet. To decode, move each letter
+              back by the same number.
+            </p>
+            <p class="intel-sub">DECODE TABLE · SHIFT −<span id="caesarShift">3</span></p>
+            <ul class="ref-grid caesar-grid" id="caesarGrid" aria-label="Caesar decode table"></ul>
+          </div>
+
+          <!-- Level 2: Binary -->
+          <div class="intel-block" data-intel="2" hidden>
+            <h2 class="intel-method">BINARY CODE</h2>
+            <p>
+              Computers store text as numbers. In ASCII, each character is a number
+              written as 8 bits (1 byte). Add up the place values of every
+              <b>1</b>, then match the number to a letter. Remember:
+              <b>00100000 = 32 = SPACE (␣)</b>.
+            </p>
+            <p class="intel-sub">EXAMPLE · 01001000</p>
+            <ol class="bit-row">
+              <li><span>128</span><b>0</b></li>
+              <li class="on"><span>64</span><b>1</b></li>
+              <li><span>32</span><b>0</b></li>
+              <li><span>16</span><b>0</b></li>
+              <li class="on"><span>8</span><b>1</b></li>
+              <li><span>4</span><b>0</b></li>
+              <li><span>2</span><b>0</b></li>
+              <li><span>1</span><b>0</b></li>
+            </ol>
+            <p class="bit-sum">64 + 8 = <b>72</b> → <b>H</b></p>
+            <p class="intel-sub">UPPERCASE LETTERS (DECIMAL)</p>
+            <ul class="ref-grid" aria-label="ASCII letter table">
+              <li><b>A</b>65</li><li><b>B</b>66</li><li><b>C</b>67</li><li><b>D</b>68</li>
+              <li><b>E</b>69</li><li><b>F</b>70</li><li><b>G</b>71</li><li><b>H</b>72</li>
+              <li><b>I</b>73</li><li><b>J</b>74</li><li><b>K</b>75</li><li><b>L</b>76</li>
+              <li><b>M</b>77</li><li><b>N</b>78</li><li><b>O</b>79</li><li><b>P</b>80</li>
+              <li><b>Q</b>81</li><li><b>R</b>82</li><li><b>S</b>83</li><li><b>T</b>84</li>
+              <li><b>U</b>85</li><li><b>V</b>86</li><li><b>W</b>87</li><li><b>X</b>88</li>
+              <li><b>Y</b>89</li><li><b>Z</b>90</li><li><b>␣</b>32</li>
+            </ul>
+          </div>
+
+          <!-- Level 3: Morse -->
+          <div class="intel-block" data-intel="3" hidden>
+            <h2 class="intel-method">MORSE CODE</h2>
+            <p>
+              Invented for the telegraph in the 1830s. Each letter is a pattern of
+              short signals (dots) and long signals (dashes). Letters are separated
+              by a space, words by a slash <b>/</b>.
+            </p>
+            <p class="intel-sub">MORSE ALPHABET</p>
+            <ul class="ref-grid morse-grid" aria-label="Morse code table">
+              <li><b>A</b>.-</li><li><b>B</b>-...</li><li><b>C</b>-.-.</li><li><b>D</b>-..</li>
+              <li><b>E</b>.</li><li><b>F</b>..-.</li><li><b>G</b>--.</li><li><b>H</b>....</li>
+              <li><b>I</b>..</li><li><b>J</b>.---</li><li><b>K</b>-.-</li><li><b>L</b>.-..</li>
+              <li><b>M</b>--</li><li><b>N</b>-.</li><li><b>O</b>---</li><li><b>P</b>.--.</li>
+              <li><b>Q</b>--.-</li><li><b>R</b>.-.</li><li><b>S</b>...</li><li><b>T</b>-</li>
+              <li><b>U</b>..-</li><li><b>V</b>...-</li><li><b>W</b>.--</li><li><b>X</b>-..-</li>
+              <li><b>Y</b>-.--</li><li><b>Z</b>--..</li>
+            </ul>
+          </div>
+
+          <ul class="intel-tips">
+            <li>Each level picks a random 2–3 word secret phrase.</li>
+            <li>Answers are not case-sensitive.</li>
+            <li>Finish within <b>2:00</b> — after that, <b>−10 pts</b> every 1 minute.</li>
+            <li>Stuck? Press <b>HINT</b> (−20 pts) for a progressive clue.</li>
+          </ul>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Penanda mode preview (muncul hanya jika logic Orang 3 belum dipasang) -->
+  <div class="preview-badge" id="previewBadge" hidden>PREVIEW MODE · UI ONLY</div>
+
+  <!-- ============================================================
+       SCRIPT
+       Urutan wajib:
+         1. cipher.js     — fungsi Caesar / Binary / Morse
+         2. questions.js  — bank soal multi-kata & pemilih acak
+         3. audio.js      — musik latar & efek suara offline
+         4. game-ui.js    — kontrol tampilan UI
+         5. game-logic.js — logika jawaban, timer penalti, skor, level
+       ============================================================ -->
+
+  <script>
+    (function () {
+  var PLAYER_KEY = 'cryptoHuntPlayerName';
+  var name = '';
+
+  try {
+    name = localStorage.getItem(PLAYER_KEY) || '';
+  } catch (e) {}
+
+  var display = document.getElementById('playerNameDisplay');
+
+  if (display && name) {
+    display.textContent = 'PLAYER: ' + name;
+  }
+
+  window.CryptoHuntPlayerName = name;
+})();
+  </script>
+
+  <script src="cipher.js"></script>
+  <script src="questions.js"></script>
+  <script src="audio.js"></script>
+  <script src="game-ui.js"></script>
+  <script src="game-logic.js"></script>
+</body>
+</html>
